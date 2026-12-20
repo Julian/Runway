@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
@@ -66,31 +68,29 @@ fun SearchRow(
 }
 
 /**
- * A search row whose content is a field: [text] in the row's ink, and [hint] faintly in its place
+ * A search row whose content is a field: [state] in the row's ink, and [hint] faintly in its place
  * while nothing is typed. [fieldModifier] is the field's, for focus and a tag.
  */
 @Composable
 fun SearchRowField(
-    text: String,
-    onChange: (String) -> Unit,
+    state: TextFieldState,
     hint: String,
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     SearchRow(glassDescription = null, modifier = modifier) { ink ->
         BasicTextField(
-            value = text,
-            onValueChange = onChange,
-            singleLine = true,
+            state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = ink.style,
             cursorBrush = SolidColor(ink.color),
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            decorationBox = { field ->
+            onKeyboardAction = onKeyboardAction,
+            decorator = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (text.isEmpty()) {
+                    if (state.text.isEmpty()) {
                         Text(
                             hint,
                             style = ink.style.copy(color = ink.color.copy(alpha = HINT_ALPHA)),

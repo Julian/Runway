@@ -62,7 +62,7 @@ val releasePassword = providers.gradleProperty("runwayStorePassword").orElse(key
 
 android {
     namespace = "com.grayvines.runway"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.grayvines.runway"

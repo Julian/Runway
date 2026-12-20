@@ -1,10 +1,11 @@
 package com.grayvines.runway.ui.drawer
 
+import androidx.compose.foundation.text.input.TextFieldState
 import com.grayvines.runway.system.apps.AppEntry
 import com.grayvines.runway.system.apps.LabelOrder
 
 /** What the drawer's search field holds and does. */
-class DrawerQuery(val text: String, val onChange: (String) -> Unit, val onSubmit: () -> Unit)
+class DrawerQuery(val state: TextFieldState, val onSubmit: () -> Unit)
 
 /** The apps [query] narrows the drawer to. Empty or blank shows everything. */
 fun List<AppEntry>.matching(query: String): List<AppEntry> = matching(query) { it.label }

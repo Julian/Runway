@@ -12,6 +12,7 @@ import com.grayvines.runway.data.AppRef
  * object each carries: a fresh list after a package change must not read as a change to every app
  * in it, while an app whose icon was redrawn, or a list rasterised again for a new density, must.
  */
+@Suppress("EqualsWithHashCodeUseSameFields") // bitmap is compared by pixels, not identity
 class AppEntry(
     val component: ComponentName,
     val user: UserHandle,

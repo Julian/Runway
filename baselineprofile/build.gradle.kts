@@ -7,7 +7,7 @@ plugins {
 // needs a rootable image, which the Google ones are not). Nothing here ships.
 android {
     namespace = "com.grayvines.runway.baselineprofile"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         minSdk = 36

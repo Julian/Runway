@@ -63,6 +63,10 @@ class LauncherActivity : ComponentActivity() {
         )
     }
 
+    private val drawerQuery by lazy {
+        DrawerQuery(viewModel.drawerQuery, viewModel::launchDrawerMatch)
+    }
+
     private val homeMenuActions by lazy {
         viewModel.homeMenu.actions(
             openSettings = {
@@ -166,7 +170,7 @@ class LauncherActivity : ComponentActivity() {
                     folderActions = viewModel.folderActions,
                     drawerOpen = drawerOpen,
                     drawerActions = drawerActions,
-                    drawerQuery = drawerQuery(),
+                    drawerQuery = drawerQuery,
                     onLaunchApp = viewModel::launch,
                     drag = rememberDragSession(),
                 )
@@ -234,18 +238,6 @@ class LauncherActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         viewModel.onHomeIntent()
-    }
-
-    @Composable
-    private fun drawerQuery(): DrawerQuery {
-        val text = viewModel.drawerQuery
-        return remember(text) {
-            DrawerQuery(
-                text,
-                { viewModel.drawerQuery = it },
-                viewModel::launchDrawerMatch,
-            )
-        }
     }
 
     /** The one drag session, reading the live drag; nothing here changes while a finger moves. */

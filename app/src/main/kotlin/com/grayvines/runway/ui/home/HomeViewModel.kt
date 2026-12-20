@@ -1,9 +1,8 @@
 package com.grayvines.runway.ui.home
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grayvines.runway.AppGraph
@@ -157,11 +156,12 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
     val openFolder: StateFlow<OpenFolder?> = _openFolder
 
     /**
-     * What is typed in the drawer's search field; every open starts empty. Snapshot state rather
-     * than a flow: the field must see each keystroke's result before the next arrives, and a flow
-     * collected into composition lands a frame late, which under fast typing loses characters.
+     * What is typed in the drawer's search field; every open starts empty. Snapshot-backed text
+     * state rather than a flow: the field must see each keystroke's result before the next arrives,
+     * and a flow collected into composition lands a frame late, which under fast typing loses
+     * characters.
      */
-    var drawerQuery by mutableStateOf("")
+    val drawerQuery = TextFieldState()
 
     /**
      * Notification badge state, kept off [state] so incoming notifications do not rebuild pages,
@@ -515,7 +515,7 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun openDrawer() {
         homeMenu.dismiss()
-        drawerQuery = ""
+        drawerQuery.clearText()
         _drawerOpen.value = true
     }
 
@@ -533,8 +533,9 @@ class HomeViewModel(private val graph: AppGraph) : ViewModel() {
      * anyone meant.
      */
     fun launchDrawerMatch() {
-        if (drawerQuery.isBlank()) return
-        state.value.searchableApps.matching(drawerQuery).firstOrNull()?.let(::launch)
+        val query = drawerQuery.text.toString()
+        if (query.isBlank()) return
+        state.value.searchableApps.matching(query).firstOrNull()?.let(::launch)
     }
 
     /**

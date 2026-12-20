@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.setTextAndSelectAll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Clear
@@ -38,7 +41,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -154,23 +156,23 @@ internal fun FolderName(name: String, modifier: Modifier, onRename: (String) -> 
 private fun FolderNameField(name: String, modifier: Modifier, onFinish: (String) -> Unit) {
     // The whole name selected as the field opens: what is typed replaces it, and a keep is a tap
     // away, which is what a tap on a name usually means.
-    var field by remember(name) { mutableStateOf(TextFieldValue(name, TextRange(0, name.length))) }
+    val state = remember(name) { TextFieldState(name, TextRange(0, name.length)) }
     val currentName by rememberUpdatedState(name)
     val currentOnFinish by rememberUpdatedState(onFinish)
     var committed by remember { mutableStateOf(false) }
     val commit = {
         if (!committed) {
             committed = true
-            currentOnFinish(field.text)
+            currentOnFinish(state.text.toString())
         }
     }
     val currentCommit by rememberUpdatedState(commit)
     val focus = remember { FocusRequester() }
     var hadFocus by remember { mutableStateOf(false) }
     BasicTextField(
-        value = field,
-        onValueChange = { field = it.copy(text = it.text.take(MAX_NAME_LENGTH)) },
-        singleLine = true,
+        state = state,
+        inputTransformation = { if (length > MAX_NAME_LENGTH) delete(MAX_NAME_LENGTH, length) },
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.titleMedium.copy(color = Color.White),
         cursorBrush = SolidColor(Color.White),
         keyboardOptions =
@@ -178,16 +180,13 @@ private fun FolderNameField(name: String, modifier: Modifier, onFinish: (String)
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Done,
             ),
-        keyboardActions =
-            KeyboardActions(
-                onDone = {
-                    if (field.text.isBlank()) {
-                        field = TextFieldValue(currentName, TextRange(0, currentName.length))
-                    } else {
-                        commit()
-                    }
-                }
-            ),
+        onKeyboardAction = {
+            if (state.text.isBlank()) {
+                state.setTextAndSelectAll(currentName)
+            } else {
+                commit()
+            }
+        },
         modifier =
             modifier.focusRequester(focus).onFocusChanged {
                 if (it.isFocused) hadFocus = true else if (hadFocus) commit()

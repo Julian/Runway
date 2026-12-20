@@ -18,6 +18,9 @@ style:
   # ktfmt owns formatting and line length.
   MaxLineLength:
     active: false
+  # Grouping cohesive types and file-private helpers in one file is idiomatic Kotlin.
+  OneTopLevelClassOrObjectPerFile:
+    active: false
   ReturnCount:
     excludeGuardClauses: true
   # Compose code is full of layout literals; named constants would add noise.

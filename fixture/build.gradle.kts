@@ -5,7 +5,7 @@ plugins { alias(libs.plugins.android.application) }
 // second search handler to pick). Nothing here ships.
 android {
     namespace = "com.grayvines.runway.fixture"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.grayvines.runway.fixture"

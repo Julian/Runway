@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -135,15 +134,16 @@ fun AppDrawer(
     if (!present) return
     val list = rememberLazyGridState()
     val pullToClose = rememberPullToClose(shown, list, onPull, onPullEnd)
-    LaunchedEffect(query.text) {
+    val text = query.state.text.toString()
+    LaunchedEffect(text) {
         if (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0) {
             list.scrollToItem(0)
         }
     }
     // Apps in drawer folders are reached through them, or by search, not from the grid.
-    val searching = query.text.isNotBlank()
+    val searching = text.isNotBlank()
     val shownFolders = if (searching) emptyList() else folders
-    val shownApps = rememberShownApps(apps, searchableApps, folders, query.text)
+    val shownApps = rememberShownApps(apps, searchableApps, folders, text)
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .arriving { shown.value }
@@ -366,8 +366,7 @@ private fun SearchField(query: DrawerQuery, keyboard: Boolean, open: Boolean, mo
         }
     }
     SearchRowField(
-        text = query.text,
-        onChange = query.onChange,
+        state = query.state,
         hint = "Search apps",
         modifier = modifier,
         // Refuse focus while closing or covered so clearFocus() cannot bounce focus back onto the
@@ -377,7 +376,7 @@ private fun SearchField(query: DrawerQuery, keyboard: Boolean, open: Boolean, mo
                 .focusRequester(focus)
                 .testTag(DRAWER_SEARCH_TAG),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { query.onSubmit() }),
+        onKeyboardAction = { query.onSubmit() },
     )
 }
 
